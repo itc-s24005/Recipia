@@ -26,6 +26,7 @@ export default function Header({ userName }: Props) {
   const [allergens, setAllergens] = useState<Allergen[]>([])
   const [isAllergyOpen, setIsAllergyOpen] = useState(false)
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
+  const [errorMessage, setErrorMessage] = useState('')
 
   const {
     selectedAllergens,
@@ -98,29 +99,31 @@ useEffect(() => {
   }
 
   // 検索処理
-  const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
+const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
+  e.preventDefault()
 
-    // アレルギー選択は必須
-    if (selectedAllergens.length === 0) {
-      alert('アレルギーを1つ以上選択してください。')
-      return
-    }
-
-    const params = new URLSearchParams()
-
-    // キーワードは任意
-    if (keyword.trim()) {
-      params.set('q', keyword.trim())
-    }
-
-    // 選択したアレルギー
-    params.set('allergens', selectedAllergens.join(','))
-
-    // 検索結果ページへ移動
-    setIsAllergyOpen(false)
-    router.push(`/search?${params.toString()}`)
+  // アレルギー選択は必須
+  if (selectedAllergens.length === 0) {
+    setErrorMessage('アレルギーを1つ以上選択してください。')
+    return
   }
+
+  setErrorMessage('')
+
+  const params = new URLSearchParams()
+
+  // キーワードは任意
+  if (keyword.trim()) {
+    params.set('q', keyword.trim())
+  }
+
+  // 選択したアレルギー
+  params.set('allergens', selectedAllergens.join(','))
+
+  // 検索結果ページへ移動
+  setIsAllergyOpen(false)
+  router.push(`/search?${params.toString()}`)
+}
 
   return (
     <header className="fixed top-0 left-0 z-50 w-full bg-white px-6 py-5 shadow-sm">
@@ -155,13 +158,26 @@ useEffect(() => {
   />
 
   {/* 検索ボタン */}
+<div className="relative shrink-0">
   <button
     type="submit"
-    disabled={selectedAllergens.length === 0}
-    className="h-12 shrink-0 rounded-lg bg-[#55a66b] px-5 font-bold text-white hover:bg-[#438c57] disabled:cursor-not-allowed disabled:bg-gray-400"
+    className="h-12 shrink-0 rounded-lg bg-[#55a66b] px-5 font-bold text-white hover:bg-[#438c57]"
   >
     検索
   </button>
+
+  {errorMessage && (
+    <p
+      role="alert"
+      className="absolute left-1/2 top-full z-20 mt-2
+        w-max max-w-[260px]
+        -translate-x-1/2 whitespace-normal break-words
+        text-center text-sm text-red-600"
+    >
+      {errorMessage}
+    </p>
+  )}
+</div>
 
   {/* アレルギー選択 */}
   <div className="relative shrink-0 w-52">

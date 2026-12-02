@@ -25,26 +25,29 @@ export default function ReviewButton({
   const [errorMessage, setErrorMessage] = useState('')
 
   // 写真選択
-  const handleImageChange = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = e.target.files?.[0]
+const handleImageChange = (
+  e: React.ChangeEvent<HTMLInputElement>
+) => {
+  const file = e.target.files?.[0]
 
-    if (!file) return
+  if (!file) return
 
-    if (!file.type.startsWith('image/')) {
-      alert('画像ファイルを選択してください。')
-      return
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      alert('写真は5MB以内にしてください。')
-      return
-    }
-
-    setImage(file)
-    setPreview(URL.createObjectURL(file))
+  if (!file.type.startsWith('image/')) {
+    setErrorMessage('画像ファイルを選択してください。')
+    e.target.value = ''
+    return
   }
+
+  if (file.size > 5 * 1024 * 1024) {
+    setErrorMessage('写真は5MB以内にしてください。')
+    e.target.value = ''
+    return
+  }
+
+  setErrorMessage('')
+  setImage(file)
+  setPreview(URL.createObjectURL(file))
+}
 
   // モーダルを閉じる
   const handleClose = () => {

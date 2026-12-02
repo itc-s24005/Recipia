@@ -687,8 +687,8 @@ export default function RecipeEditClient({
             result?.error ?? response.statusText
           );
 
-          alert(
-            "レシピは更新されましたが、一部の古い画像をStorageから削除できませんでした。"
+          setError(
+            "レシピは更新されましたが、一部の古い画像を削除できませんでした。"
           );
         }
       }
@@ -715,7 +715,6 @@ export default function RecipeEditClient({
     }
 
       setError("更新に失敗しました。もう一度お試しください。");
-      alert("更新に失敗しました。もう一度お試しください。");
       setLoading(false);
     }
   };

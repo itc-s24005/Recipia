@@ -13,6 +13,7 @@ export default function FollowButton({ targetUserId }: Props) {
   const [isFollowing, setIsFollowing] = useState(false)
   const [loading, setLoading] = useState(true)
   const [processing, setProcessing] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
 
   useEffect(() => {
     const fetchFollowStatus = async () => {
@@ -63,13 +64,14 @@ export default function FollowButton({ targetUserId }: Props) {
   // フォロー・フォロー解除
   const handleFollow = async () => {
     if (!userId) {
-      alert('フォローするにはログインしてください。')
+      setErrorMessage('フォローするにはログインしてください。')
       return
     }
 
     if (userId === targetUserId || processing) return
 
     setProcessing(true)
+    setErrorMessage('')
 
     const supabase = createClient()
 
@@ -100,7 +102,7 @@ export default function FollowButton({ targetUserId }: Props) {
       }
     } catch (error) {
       console.error('フォロー処理エラー:', error)
-      alert('フォローの処理に失敗しました。')
+      setErrorMessage('フォローの処理に失敗しました。')
     } finally {
       setProcessing(false)
     }
@@ -110,21 +112,35 @@ export default function FollowButton({ targetUserId }: Props) {
   if (userId === targetUserId) return null
 
   return (
-    <button
-      type="button"
-      onClick={handleFollow}
-      disabled={loading || processing}
-      className={`rounded-full px-5 py-2 text-sm font-bold transition disabled:opacity-50 ${
-        isFollowing
-          ? 'border border-gray-300 bg-white text-gray-600 hover:bg-gray-100'
-          : 'bg-black text-white hover:bg-gray-800'
-      }`}
-    >
-      {loading
-        ? '読み込み中...'
-        : isFollowing
-          ? 'フォロー中'
-          : 'フォロー'}
-    </button>
+    <div className="relative inline-flex">
+      <button
+        type="button"
+        onClick={handleFollow}
+        disabled={loading || processing}
+        className={`rounded-full px-5 py-2 text-sm font-bold transition disabled:opacity-50 ${
+          isFollowing
+            ? 'border border-gray-300 bg-white text-gray-600 hover:bg-gray-100'
+            : 'bg-black text-white hover:bg-gray-800'
+        }`}
+      >
+        {loading
+          ? '読み込み中...'
+          : isFollowing
+            ? 'フォロー中'
+            : 'フォロー'}
+      </button>
+
+      {errorMessage && (
+        <p
+          role="alert"
+          className="absolute left-0 top-full z-20 mt-2
+            w-max max-w-[220px]
+            whitespace-normal break-words
+            text-left text-sm text-red-600"
+        >
+          {errorMessage}
+        </p>
+      )}
+    </div>
   )
 }

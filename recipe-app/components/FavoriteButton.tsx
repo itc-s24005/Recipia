@@ -3,15 +3,23 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import RecipeActionButtons from '@/components/RecipeActionButtons'
 
 type Props = {
   recipeId: number
   recipeUserId: string
+  showButtonError: (
+    type: 'favorite' | 'like',
+    message: string
+  ) => void
+  clearButtonError: () => void
 }
 
 export default function FavoriteButton({
   recipeId,
   recipeUserId,
+  showButtonError,
+  clearButtonError,
 }: Props) {
   const [userId, setUserId] = useState<string | null>(null)
   const [isFavorite, setIsFavorite] = useState(false)
@@ -59,53 +67,61 @@ export default function FavoriteButton({
   }, [recipeId])
 
   // お気に入り登録・解除
-  const handleFavorite = async () => {
-    if (!userId) {
-      alert('お気に入り登録にはログインしてください。')
-      return
-    }
+const handleFavorite = async () => {
+  clearButtonError()
 
-    // 自分のレシピにはお気に入りできない
-    if (userId === recipeUserId) return
-
-    if (processing) return
-
-    setProcessing(true)
-
-    const supabase = createClient()
-
-    try {
-      if (isFavorite) {
-        // お気に入り解除
-        const { error } = await supabase
-          .from('favorites')
-          .delete()
-          .eq('user_id', userId)
-          .eq('recipe_id', recipeId)
-
-        if (error) throw error
-
-        setIsFavorite(false)
-      } else {
-        // お気に入り登録
-        const { error } = await supabase
-          .from('favorites')
-          .insert({
-            user_id: userId,
-            recipe_id: recipeId,
-          })
-
-        if (error) throw error
-
-        setIsFavorite(true)
-      }
-    } catch (error) {
-      console.error('お気に入り処理エラー:', error)
-      alert('お気に入りの処理に失敗しました。')
-    } finally {
-      setProcessing(false)
-    }
+  if (!userId) {
+    showButtonError(
+      'favorite',
+      'お気に入り登録にはログインしてください。'
+    )
+    return
   }
+
+  // 自分のレシピにはお気に入りできない
+  if (userId === recipeUserId) return
+
+  if (processing) return
+
+  setProcessing(true)
+
+  const supabase = createClient()
+
+  try {
+    if (isFavorite) {
+      // お気に入り解除
+      const { error } = await supabase
+        .from('favorites')
+        .delete()
+        .eq('user_id', userId)
+        .eq('recipe_id', recipeId)
+
+      if (error) throw error
+
+      setIsFavorite(false)
+    } else {
+      // お気に入り登録
+      const { error } = await supabase
+        .from('favorites')
+        .insert({
+          user_id: userId,
+          recipe_id: recipeId,
+        })
+
+      if (error) throw error
+
+      setIsFavorite(true)
+    }
+    } catch (error) {
+    console.error('お気に入り処理エラー:', error)
+    showButtonError(
+      'favorite',
+      'お気に入りの処理に失敗しました。'
+    )
+  } finally {
+    setProcessing(false)
+  }
+}
 
   // ログイン状態の確認中は表示しない
   if (loading) {
@@ -118,6 +134,7 @@ export default function FavoriteButton({
   }
 
   return (
+  <div className="relative inline-flex h-12 w-12 shrink-0 self-start">
     <button
       type="button"
       onClick={handleFavorite}
@@ -165,5 +182,6 @@ export default function FavoriteButton({
         />
       </svg>
     </button>
-  )
+  </div>
+)
 }
