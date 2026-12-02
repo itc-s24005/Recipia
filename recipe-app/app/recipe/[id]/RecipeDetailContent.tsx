@@ -2,10 +2,9 @@
 import { notFound } from "next/navigation";
 import UserProfileLink from "@/components/UserProfileLink";
 import { createClient } from "@/lib/supabase/server";
-import LikeButton from "@/components/LikeButton";
 import FollowButton from "@/components/FollowButton";
-import FavoriteButton from "@/components/FavoriteButton";
 import ReviewButton from "@/components/ReviewButton";
+import RecipeActionButtons from "@/components/RecipeActionButtons";
 
 type RecipeRow = {
   id: number;
@@ -234,15 +233,10 @@ export default async function RecipeDetailContent({
               {recipe.title}
             </h1>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <LikeButton
-                recipeId={recipe.id}
-                recipeUserId={recipe.user_id}
-              />
-
-              <FavoriteButton
-                recipeId={recipe.id}
-                recipeUserId={recipe.user_id}
+            <div className="mt-4">
+              <RecipeActionButtons
+              recipeId={recipe.id}
+              recipeUserId={recipe.user_id}
               />
             </div>
           </div>
