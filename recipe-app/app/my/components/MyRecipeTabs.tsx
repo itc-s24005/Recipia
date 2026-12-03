@@ -87,14 +87,14 @@ export default function MyRecipeTabs({
                   <Link
                     key={recipe.id}
                     href={`/recipe/${recipe.id}`}
-                    className="h-[460px] group block overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:bg-gray-100"
+                    className="relative h-[460px] group block overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:bg-gray-100"
                   >
                     <div className="h-[220px] overflow-hidden bg-gray-100">
                       {recipe.image_url ? (
                         <img
                           src={recipe.image_url}
                           alt={recipe.title}
-                          className="h-full w-full object-cover transition duration-300 hover:brightness-90"
+                          className="h-full w-full object-cover transition duration-300"
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center text-sm text-gray-400">
@@ -127,6 +127,7 @@ export default function MyRecipeTabs({
                           )}
                         </div>
                       </div>
+                      <p className="absolute bottom-3 right-4 mt-2 text-sm text-gray-500">{recipe.created_at && new Date(recipe.created_at).toLocaleDateString()}</p>
                     </div>
                   </Link>
                 ))}

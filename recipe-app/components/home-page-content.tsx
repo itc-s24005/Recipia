@@ -259,9 +259,9 @@ const handleLoadMore = async () => {
           <Link
             key={recipe.id}
             href={`/recipe/${recipe.id}`}
-            className="overflow-hidden rounded-xl bg-white shadow-sm transition hover:shadow-md"
+            className="h-[455px] overflow-hidden rounded-xl bg-white shadow-sm transition hover:bg-gray-100"
           >
-            <div className="h-48 bg-gray-200">
+            <div className="h-[220px] bg-gray-200">
               {recipe.image_url ? (
                 <img
                   src={recipe.image_url}
@@ -275,21 +275,18 @@ const handleLoadMore = async () => {
               )}
             </div>
 
-            <div className="p-4">
-              <p className="font-bold">
+            <div className="h-[235px] p-3 flex flex-col">
+              <p className="truncate text-[20px] font-bold text-gray-800">
                 {recipe.title}
               </p>
               {/* 対応アレルギー食品 */}
               <div className="mt-3">
-                <p className="mb-2 text-xs font-semibold text-gray-500">
-                  対応アレルギー食品
-                </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {recipe.allergens.length > 0 ? (
                   recipe.allergens.map((allergen) => (
                     <span
                     key={`${recipe.id}-${allergen}`}
-                    className="rounded-full bg-green-50 px-3 py-1 text-xs text-green-700"
+                    className="rounded-full bg-green-50 px-1.5 py-1 text-xs text-green-700"
                     >
                       {allergen}
                     </span>
@@ -303,33 +300,38 @@ const handleLoadMore = async () => {
               </div>
 
               {/* 投稿者アイコンとユーザー名 */}
-              <div className="mt-3 flex items-center gap-2">
-                {recipe.profiles?.avatar_url ? (
-                  <img
-                  src={recipe.profiles.avatar_url}
-                  alt="ユーザーアイコン"
-                  className="h-7 w-7 rounded-full object-cover"
-                  />
-                ) : (
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-200">
-                  <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  className="h-5 w-5 text-gray-500"
-                  >
-                    <path
-                    fillRule="evenodd"
-                    d="M12 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM3 21a9 9 0 1 1 18 0H3Z"
-                    clipRule="evenodd"
-                    />
-                  </svg>
+              <div className="mt-auto">
+                <div className="mt-3 flex items-center justify-between">
+                  <div className="mt-3 flex items-center gap-2">
+                    {recipe.profiles?.avatar_url ? (
+                      <img
+                      src={recipe.profiles.avatar_url}
+                      alt="ユーザーアイコン"
+                      className="h-7 w-7 rounded-full object-cover"
+                      />
+                    ) : (
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-200">
+                      <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="h-5 w-5 text-gray-500"
+                      >
+                        <path
+                        fillRule="evenodd"
+                        d="M12 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM3 21a9 9 0 1 1 18 0H3Z"
+                        clipRule="evenodd"
+                        />
+                      </svg>
+                      </div>
+                    )}
+                    <span className="text-sm text-gray-500">
+                      {recipe.profiles?.name ?? 'ユーザー'}
+                    </span>
                   </div>
-                )}
-                <span className="text-sm text-gray-500">
-                  {recipe.profiles?.name ?? 'ユーザー'}
-                </span>
+                  <p className="mt-2 text-sm text-gray-500">{recipe.created_at && new Date(recipe.created_at).toLocaleDateString()}</p>
                 </div>
+              </div>
             </div>
           </Link>
         ))}

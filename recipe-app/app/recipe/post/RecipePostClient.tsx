@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import Image from "next/image";
 
 type Ingredient = {
   name: string;
@@ -516,7 +517,13 @@ export default function RecipePostPage() {
                 />
               ) : (
                 <div style={styles.imagePlaceholder}>
-                  <span style={{ fontSize: 36 }}>＋</span>
+                  <Image
+                    src="/icon_image.png"
+                    alt="画像追加"
+                    width={40}
+                    height={40}
+                    style={styles.Image}
+                  />
                   <span>画像を選択してください</span>
                   <small>JPEG / PNG・5MB以下</small>
                 </div>
@@ -820,7 +827,7 @@ const styles: Record<string, React.CSSProperties> = {
   page: {
     minHeight: "100vh",
     background: "#f7f7f7",
-    padding: "48px 16px",
+    padding: "104px 16px 48px",
     color: "#222",
   },
   container: {
@@ -1070,5 +1077,8 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: 16,
     fontWeight: 700,
     cursor: "pointer",
+  },
+  Image: {
+    opacity: 0.4,
   },
 };
