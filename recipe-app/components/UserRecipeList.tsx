@@ -1,9 +1,10 @@
 
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import RecipeCard, { RecipeCardData } from "./RecipeCard";
+import Image from "next/image";
 
 type UserRecipeListProps = {
   userId: string;
@@ -32,8 +33,30 @@ export default function UserRecipeList({
     useState<RecipeCardData | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  // 現在メニューを開いているレシピID
+  const [openMenuId, setOpenMenuId] = useState<
+    RecipeCardData["id"] | null
+  >(null);
+
   const loadingRef = useRef(false);
   const nextFromRef = useRef(initialRecipes.length);
+
+  // メニュー外をクリックしたら閉じる
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+
+      if (!target.closest("[data-recipe-menu]")) {
+        setOpenMenuId(null);
+      }
+    };
+
+    document.addEventListener("click", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("click", handleClickOutside);
+    };
+  }, []);
 
   // レシピを追加取得する
   const loadMore = async () => {
@@ -131,6 +154,7 @@ export default function UserRecipeList({
       );
 
       setRecipeToDelete(null);
+      setOpenMenuId(null);
 
       // 削除によって空いた枠に次のレシピを補充する
       if (hasMore && !loadingRef.current) {
@@ -171,7 +195,6 @@ export default function UserRecipeList({
 
           if (nextRecipe) {
             setRecipes((current) => {
-              // 念のため重複を防止
               if (
                 current.some(
                   (recipe) => recipe.id === nextRecipe.id
@@ -183,11 +206,9 @@ export default function UserRecipeList({
               return [...current, nextRecipe];
             });
 
-            // 追加した1件分だけ取得位置を進める
             nextFromRef.current += 1;
           }
 
-          // 取得結果にまだ未表示のレシピがある場合も考慮
           const remainingInResponse = data.recipes.some(
             (recipe) =>
               recipe.id !== nextRecipe?.id &&
@@ -200,8 +221,6 @@ export default function UserRecipeList({
         } catch (refillError) {
           console.error(refillError);
 
-          // 補充に失敗しても削除自体は成功している
-          // 「もっと見る」から再取得できるようにする
           setError(
             "次のレシピを自動取得できませんでした。「もっと見る」から再度お試しください。"
           );
@@ -211,6 +230,9 @@ export default function UserRecipeList({
       }
 
       setRecipeToDelete(null);
+    } catch (err) {
+      console.error(err);
+      setError("削除に失敗しました。もう一度お試しください。");
     } finally {
       setDeleting(false);
     }
@@ -230,25 +252,73 @@ export default function UserRecipeList({
     <div>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {recipes.map((recipe) => (
-          <div key={recipe.id}>
+          <div key={recipe.id} className="relative">
+            {/* レシピカード */}
             <RecipeCard recipe={recipe} />
 
+            {/* 編集・削除メニュー */}
             {manageRecipes && (
-              <div className="mt-3 flex gap-2">
-                <Link
-                  href={`/recipe/edit/${recipe.id}`}
-                  className="flex-1 rounded-lg border border-gray-300 px-4 py-2.5 text-center text-sm font-semibold text-gray-700 transition hover:bg-gray-100"
-                >
-                  編集
-                </Link>
-
+              <div
+                className="absolute right-3 top-3 z-20"
+                data-recipe-menu
+              >
                 <button
                   type="button"
-                  onClick={() => setRecipeToDelete(recipe)}
-                  className="flex-1 rounded-lg border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                  aria-label="レシピの操作メニュー"
+                  aria-expanded={openMenuId === recipe.id}
+                  onClick={(event) => {
+                    event.stopPropagation();
+
+                    setOpenMenuId((current) =>
+                      current === recipe.id ? null : recipe.id
+                    );
+                  }}
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-gray-700 backdrop-blur-sm transition hover:bg-gray-200"
                 >
-                  削除
+                  <Image
+                    src="/icon_popover.png"
+                    alt="メニューアイコン"
+                    width={20}
+                    height={20}
+                  />
                 </button>
+
+                {openMenuId === recipe.id && (
+                  <div className="absolute right-0 top-11 w-36 overflow-hidden rounded-xl border border-gray-100 bg-white py-1 shadow-xl">
+                    <Link
+                      href={`/recipe/edit/${recipe.id}`}
+                      onClick={() => setOpenMenuId(null)}
+                      className="flex items-center gap-1.5 block px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100"
+                    >
+                      <Image
+                        src="/icon_recipe_edit.png"
+                        alt="編集アイコン"
+                        width={20}
+                        height={20}
+                        className="mr-1 inline-block"
+                      />
+                      <p>編集</p>
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenMenuId(null);
+                        setRecipeToDelete(recipe);
+                      }}
+                      className="flex items-center gap-1.5 block w-full px-4 py-3 text-left text-sm font-medium text-red-500 transition hover:bg-red-50"
+                    >
+                      <Image
+                        src="/icon_delete.png"
+                        alt="削除アイコン"
+                        width={20}
+                        height={20}
+                        className="mr-1 inline-block [filter:brightness(0)_saturate(100%)_invert(37%)_sepia(93%)_saturate(2571%)_hue-rotate(338deg)_brightness(96%)_contrast(96%)]"
+                      />
+                      <p>削除</p>
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>

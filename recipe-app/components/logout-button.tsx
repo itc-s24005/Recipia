@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import Image from 'next/image'
 
 export default function LogoutButton() {
   const router = useRouter()
@@ -28,7 +29,15 @@ export default function LogoutButton() {
   return (
     <>
       <button onClick={handleLogout}>
-        ログアウト
+        <div className="flex items-center gap-2">
+          <Image
+            src="/icon_logout.png"
+            alt="ログアウトアイコン"
+            width={22}
+            height={22}
+          />
+          <p>ログアウト</p>
+        </div>
       </button>
 
       {errorMessage && (

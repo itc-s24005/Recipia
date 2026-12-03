@@ -57,7 +57,7 @@ export default function FollowingListModal({
         <button
           type="button"
           onClick={openFollowing}
-          className="rounded-lg px-3 py-1 transition hover:bg-gray-100"
+          className="hover:bg-gray-200"
           aria-label={`フォロー中のユーザー一覧を表示（${followingCount}人）`}
           aria-haspopup="dialog"
           aria-expanded={showFollowing}
