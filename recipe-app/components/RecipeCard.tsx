@@ -4,6 +4,7 @@ import Link from "next/link";
 export type RecipeCardData = {
   id: number;
   title: string;
+  created_at: string;
   image_url: string;
   allergens: string[];
 };
@@ -16,14 +17,14 @@ export default function RecipeCard({ recipe }: RecipeCardProps) {
   return (
     <Link
       href={`/recipe/${recipe.id}`}
-      className="h-[460px] group block overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:bg-gray-100"
+      className="relative h-[460px] group block overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:bg-gray-100"
     >
       <div className="h-[220px] overflow-hidden bg-gray-100">
         {recipe.image_url ? (
           <img
             src={recipe.image_url}
             alt={recipe.title}
-            className="h-full w-full object-cover transition duration-300 hover:brightness-90"
+            className="h-full w-full object-cover transition duration-300"
           />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-gray-400">
@@ -59,6 +60,7 @@ export default function RecipeCard({ recipe }: RecipeCardProps) {
             </p>
           )}
         </div>
+        <p className="absolute bottom-3 right-4 text-sm text-gray-500">{recipe.created_at && new Date(recipe.created_at).toLocaleDateString()}</p>
       </div>
     </Link>
   );

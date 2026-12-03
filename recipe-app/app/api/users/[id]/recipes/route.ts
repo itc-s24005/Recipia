@@ -7,6 +7,7 @@ const PAGE_SIZE = 6;
 type RecipeRow = {
   id: number;
   title: string;
+  created_at: string;
   image_url: string;
 };
 
@@ -57,7 +58,7 @@ export async function GET(
     // レシピを取得（6件 + 続きがあるか確認する1件）
     const { data: recipeData, error: recipeError } = await supabase
       .from("recipes")
-      .select("id, title, image_url")
+      .select("id, title, image_url, created_at")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })

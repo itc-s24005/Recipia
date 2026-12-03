@@ -1088,7 +1088,7 @@ const styles: Record<string, CSSProperties> = {
   page: {
     minHeight: "100vh",
     background: "#f7f7f7",
-    padding: "48px 16px",
+    padding: "104px 16px 48px",
     color: "#222",
   },
   container: {
