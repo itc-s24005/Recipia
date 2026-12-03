@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import FollowButton from "@/components/FollowButton";
 
 type FollowingUser = {
   id: string;
@@ -114,30 +115,37 @@ export default function FollowingListModal({
               ) : followingUsers.length > 0 ? (
                 <div className="divide-y divide-gray-100">
                   {followingUsers.map((user) => (
-                    <Link
+                    <div
                       key={user.id}
-                      href={`/user/${user.id}`}
-                      onClick={() => setShowFollowing(false)}
-                      className="flex items-center gap-3 rounded-lg px-2 py-3 transition hover:bg-gray-50"
+                      className="flex items-center justify-between gap-3 rounded-lg px-2 py-3 transition hover:bg-gray-50"
                     >
-                      <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-gray-100">
-                        {user.avatar_url ? (
-                          <img
-                            src={user.avatar_url}
-                            alt={user.name}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
+                      <Link
+                        href={`/user/${user.id}`}
+                        onClick={() => setShowFollowing(false)}
+                        className="flex min-w-0 flex-1 items-center gap-3"
+                      >
+                        <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-gray-100">
+                          {user.avatar_url ? (
+                            <img
+                              src={user.avatar_url}
+                              alt={user.name}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
                           <div className="flex h-full w-full items-center justify-center font-bold text-gray-400">
                             {user.name.charAt(0)}
-                          </div>
-                        )}
+                            </div>
+                          )}
+                        </div>
+                        
+                        <p className="truncate font-semibold text-gray-800">
+                          {user.name}
+                        </p>
+                      </Link>
+                      <div className="shrink-0">
+                        <FollowButton targetUserId={user.id} />
                       </div>
-
-                      <p className="font-semibold text-gray-800">
-                        {user.name}
-                      </p>
-                    </Link>
+                    </div>
                   ))}
                 </div>
               ) : (
