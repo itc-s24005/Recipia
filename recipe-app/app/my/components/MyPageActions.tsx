@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import LogoutButton from "@/components/logout-button";
+import Image from "next/image";
 
 type MyPageActionsProps = {
   initialBio: string;
@@ -80,18 +80,22 @@ export default function MyPageActions({
   return (
     <>
       {/* 操作ボタン */}
-      <div className="mt-6 flex flex-wrap justify-center gap-3 sm:justify-start">
+      <div className="mt-4 flex flex-wrap justify-center gap-3 sm:justify-start opacity-60">
         <button
           type="button"
           onClick={openEdit}
-          className="rounded-full bg-green-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700"
+          className="flex items-center gap-1 rounded-full px-0.5 py-1.5 text-xs font-semibold transition hover:bg-gray-200"
         >
-          プロフィール編集
+          <Image
+            src="/icon_profile_edit.png"
+            alt="プロフィール編集アイコン"
+            width={18}
+            height={18}
+          />
+          <p>プロフィール編集</p>
         </button>
 
-        <div className="[&>button]:rounded-full [&>button]:border [&>button]:border-gray-300 [&>button]:px-5 [&>button]:py-2.5 [&>button]:text-sm [&>button]:font-semibold [&>button]:text-gray-700 [&>button]:transition [&>button]:hover:bg-gray-100">
-          <LogoutButton />
-        </div>
+        
       </div>
 
       {/* プロフィール編集モーダル */}
@@ -101,7 +105,7 @@ export default function MyPageActions({
           onClick={() => setShowEdit(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+            className="w-[800px] rounded-2xl bg-white p-6 shadow-xl"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="mb-5 flex items-center justify-between">

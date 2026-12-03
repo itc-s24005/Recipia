@@ -7,6 +7,7 @@ import MyRecipeTabs, {
 import type { RecipeCardData } from "@/components/RecipeCard";
 import MyPageActions from "./components/MyPageActions";
 import FollowingListModal from "./components/FollowingListModal";
+import LogoutButton from "@/components/logout-button";
 
 const PAGE_SIZE = 6;
 
@@ -135,7 +136,7 @@ if (favoriteRecipeIds.length > 0) {
   // プロフィールを取得
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("id, name, avatar_url, bio")
+    .select("id, name, avatar_url, bio, created_at")
     .eq("id", userId)
     .maybeSingle();
 
@@ -272,24 +273,19 @@ if (favoriteRecipeIds.length > 0) {
             </div>
 
             <div className="w-full text-center sm:text-left">
-              <h1 className="text-2xl font-bold text-gray-800">
-                {profile.name}
-              </h1>
+              <div className="flex gap-150">
+                <h1 className="text-2xl font-bold text-gray-800">
+                  {profile.name}
+                </h1>
+                <div className="[&>button]:rounded-full [&>button]:border [&>button]:border-gray-300 [&>button]:px-4 [&>button]:py-1.5 [&>button]:text-sm [&>button]:font-semibold [&>button]:text-gray-700 [&>button]:transition [&>button]:hover:bg-gray-100">
+                  <LogoutButton />
+                </div>
+              </div>
 
-              <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-gray-600">
-                {profile.bio || "プロフィールはまだ登録されていません。"}
-              </p>
+              <p className="mt-2 text-sm text-gray-500">{profile.created_at && new Date(profile.created_at).toLocaleDateString()}から利用</p>
 
               {/* 人数表示 */}
-              <div className="mt-5 grid grid-cols-3 gap-4">
-                <div className="text-center">
-                  <p className="text-xl font-bold text-gray-800">
-                    {followerCount ?? 0}
-                  </p>
-                  <p className="mt-1 text-xs text-gray-500">
-                    フォロワー
-                  </p>
-                </div>
+              <div className="mt-5 flex justify-center gap-8 sm:justify-start">
 
                 <div className="text-center">
                   <p className="text-xl font-bold text-gray-800">
@@ -299,17 +295,28 @@ if (favoriteRecipeIds.length > 0) {
                     投稿レシピ
                   </p>
                 </div>
+                
+                <div className="text-center">
+                  <p className="text-xl font-bold text-gray-800">
+                    {followerCount ?? 0}
+                  </p>
+                  <p className="mt-1 text-xs text-gray-500">
+                    フォロワー
+                  </p>
+                </div>
 
                 {/* フォロー中の人数をクリックすると一覧を表示 */}
                 <FollowingListModal
                   followingCount={followingCount ?? 0}
                 />
               </div>
-
-              {/* プロフィール編集・ログアウト */}
-              <MyPageActions initialBio={profile.bio ?? ""} />
             </div>
           </div>
+          {/* プロフィール編集 */}
+          <MyPageActions initialBio={profile.bio ?? ""} />
+          <p className="mt-0.5 whitespace-pre-wrap break-words text-sm leading-7 text-gray-600">
+            {profile.bio || "プロフィールはまだ登録されていません。"}
+          </p>
         </section>
 
         {/* 投稿レシピ */}

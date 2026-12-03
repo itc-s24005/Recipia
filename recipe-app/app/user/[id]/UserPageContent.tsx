@@ -34,7 +34,7 @@ export default async function UserPageContent({
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("id, name, avatar_url, bio")
+    .select("id, name, avatar_url, bio, created_at")
     .eq("id", userId)
     .maybeSingle();
 
@@ -150,28 +150,17 @@ export default async function UserPageContent({
               )}
             </div>
 
-            <div className="w-full text-center sm:text-left">
-              <h1 className="text-2xl font-bold text-gray-800">
+            <div className="w-full flex flex-col text-center sm:text-left">
+              <h1 className="mb-1 text-2xl font-bold text-gray-800">
                 {profile.name}
               </h1>
 
-              <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-gray-600">
-                {profile.bio || "プロフィールはまだ登録されていません。"}
-              </p>
-
-              {/* フォローボタン */}
-              <div className="mt-4 flex justify-center sm:justify-start">
-                <FollowButton targetUserId={profile.id} />
-              </div>
-
+              <p className="mt-2 text-sm text-gray-500">{profile.created_at && new Date(profile.created_at).toLocaleDateString()}から利用</p>
+              
               <div className="mt-5 flex justify-center gap-8 sm:justify-start">
-                <div className="text-center">
-                  <p className="text-xl font-bold text-gray-800">
-                    {followerCount ?? 0}
-                  </p>
-                  <p className="mt-1 text-xs text-gray-500">
-                    フォロワー
-                  </p>
+                {/* フォローボタン */}
+                <div className="flex items-center justify-center sm:justify-start">
+                  <FollowButton targetUserId={profile.id} />
                 </div>
 
                 <div className="text-center">
@@ -182,9 +171,22 @@ export default async function UserPageContent({
                     投稿レシピ
                   </p>
                 </div>
+
+                <div className="text-center">
+                  <p className="text-xl font-bold text-gray-800">
+                    {followerCount ?? 0}
+                  </p>
+                  <p className="mt-1 text-xs text-gray-500">
+                    フォロワー
+                  </p>
+                </div>
+
               </div>
             </div>
           </div>
+          <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-gray-600">
+                {profile.bio || "プロフィールはまだ登録されていません。"}
+          </p>
         </section>
 
         <section className="mt-10">
@@ -193,9 +195,6 @@ export default async function UserPageContent({
               投稿したレシピ
             </h2>
 
-            <span className="text-sm text-gray-500">
-              全 {recipeCount ?? 0} 件
-            </span>
           </div>
 
           <UserRecipeList
