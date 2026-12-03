@@ -10,6 +10,7 @@ const PAGE_SIZE = 6;
 type RecipeRow = {
   id: number;
   title: string;
+  created_at: string;
   image_url: string;
 };
 
