@@ -251,7 +251,7 @@ if (existingReview) {
             />
 
             <p className="mt-1 text-right text-xs text-gray-400">
-              {comment.length}/1000文字
+              {comment.length}/200文字
             </p>
 
             {/* エラー表示 */}

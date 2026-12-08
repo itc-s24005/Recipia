@@ -112,12 +112,12 @@ export default function FollowButton({ targetUserId }: Props) {
   if (userId === targetUserId) return null
 
   return (
-    <div className="relative inline-flex">
+    <div className="flex items-center relative inline-flex">
       <button
         type="button"
         onClick={handleFollow}
         disabled={loading || processing}
-        className={`rounded-full px-5 py-2 text-sm font-bold transition disabled:opacity-50 ${
+        className={`h-10 rounded-full px-5 py-2 text-sm font-bold transition disabled:opacity-50 ${
           isFollowing
             ? 'border border-gray-300 bg-white text-gray-600 hover:bg-gray-100'
             : 'bg-black text-white hover:bg-gray-800'

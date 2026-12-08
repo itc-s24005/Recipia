@@ -126,11 +126,11 @@ const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
 }
 
   return (
-    <header className="fixed top-0 left-0 z-50 w-full bg-white px-6 py-5 shadow-sm">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4">
+    <header className="fixed top-0 left-0 z-50 w-full bg-white px-6 py-4 shadow-sm">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4">
 
         {/* ロゴ */}
-        <Link href="/" className="shrink-0">
+        <Link href="/" className="shrink-0 pr-20">
           <Image
             src="/logo.png"
             alt="Recipiaのロゴ"
@@ -146,22 +146,22 @@ const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
 {/* 検索フォーム */}
 <form
   onSubmit={handleSearch}
-  className="flex min-w-0 flex-1 flex-row items-center gap-2"
+  className="pr-4 flex min-w-0 flex-1 flex-row items-center gap-2"
 >
   {/* キーワード入力 */}
   <input
     type="text"
     value={keyword}
     onChange={(e) => setKeyword(e.target.value)}
-    placeholder="レシピ名・説明文・材料名で検索（任意）"
-    className="h-12 min-w-0 flex-1 rounded-lg border border-gray-300 px-4 outline-none focus:border-[#55a66b]"
+    placeholder="今日は何を作る？"
+    className="h-12 min-w-0 flex-1 rounded-full border border-gray-300 px-4 outline-none focus:border-[#55a66b]"
   />
 
   {/* 検索ボタン */}
 <div className="relative shrink-0">
   <button
     type="submit"
-    className="h-12 shrink-0 rounded-lg bg-[#55a66b] px-5 font-bold text-white hover:bg-[#438c57]"
+    className="h-12 shrink-0 rounded-2xl bg-[#55a66b] px-5 font-bold text-white hover:bg-[#438c57]"
   >
     検索
   </button>
@@ -180,11 +180,11 @@ const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
 </div>
 
   {/* アレルギー選択 */}
-  <div className="relative shrink-0 w-52">
+  <div className="pl-3 pr-3 relative shrink-0 w-52">
     <button
       type="button"
       onClick={() => setIsAllergyOpen(!isAllergyOpen)}
-      className="flex h-12 w-full items-center justify-between rounded-lg bg-[#fff0df] px-4 font-bold text-[#26364a] hover:bg-[#ffe9d2]"
+      className="flex h-12 w-full items-center justify-between rounded-lg border border-gray-300 px-3 font-bold text-[#26364a] hover:bg-[#ededed]"
     >
       <span>アレルギー指定欄</span>
       <span>{isAllergyOpen ? '▲' : '▼'}</span>
@@ -192,37 +192,43 @@ const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
 
     
 {isAllergyOpen && (
-  <div className="absolute right-0 top-full z-[60] mt-2 w-[min(1100px,calc(100vw-40px))] rounded-xl bg-[#fff0df] p-5 shadow-lg">
+  <>
+    {/* 後ろを薄暗くする背景レイヤー（z-[50] でメニューの z-[60] より後ろに配置） */}
+    <div
+      className="mt-20 fixed inset-0 z-[50] bg-black/20"
+      onClick={() => setIsAllergyOpen(false)}
+      aria-hidden="true"
+    />
 
-    <div className="grid grid-cols-5 gap-4">
+    {/* メニュー本体（z-[60] なので背景レイヤーより手前に明るく表示される） */}
+    <div className="absolute right-0 top-full z-[60] mt-6 w-[min(950px,calc(100vw-40px))] rounded-xl bg-[#F7F7F7] p-4 shadow-lg">
+      <div className="grid grid-cols-5 gap-3">
+        {allergens.map((allergen) => (
+          <label
+            key={allergen.id}
+            className="flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg bg-white px-3 py-3 text-sm text-[#26364a] hover:bg-gray-50"
+          >
+            <input
+              type="checkbox"
+              checked={selectedAllergens.includes(allergen.id)}
+              onChange={() => handleAllergenChange(allergen.id)}
+              className="h-4 w-4 shrink-0 accent-[#55a66b]"
+            />
 
-      {allergens.map((allergen) => (
-        <label
-          key={allergen.id}
-          className="flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg bg-white px-3 py-3 text-sm text-[#26364a] hover:bg-gray-50"
-        >
-          <input
-            type="checkbox"
-            checked={selectedAllergens.includes(allergen.id)}
-            onChange={() => handleAllergenChange(allergen.id)}
-            className="h-4 w-4 shrink-0 accent-[#55a66b]"
-          />
+            <span>{allergen.name}</span>
+          </label>
+        ))}
+      </div>
 
-          <span>{allergen.name}</span>
-        </label>
-      ))}
-
+      <button
+        type="button"
+        onClick={() => setSelectedAllergens([])}
+        className="mt-4 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-600 hover:bg-gray-50"
+      >
+        選択を解除
+      </button>
     </div>
-
-    <button
-      type="button"
-      onClick={() => setSelectedAllergens([])}
-      className="mt-4 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-600 hover:bg-gray-50"
-    >
-      選択を解除
-    </button>
-
-  </div>
+  </>
 )}
 
   </div>

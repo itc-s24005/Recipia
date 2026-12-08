@@ -6,6 +6,7 @@ import type { FormEvent } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import Image from 'next/image'
 
 
 type Recipe = {
@@ -379,9 +380,20 @@ if (searchAllergens.length > 0) {
 
                     {/* 右側：レシピ情報 */}
                     <div className="flex min-w-0 flex-1 flex-col justify-center p-4 sm:p-6">
-                      <h3 className="mb-2 font-bold text-gray-800">
-                        {recipe.title}
-                      </h3>
+                      <div className='mb-2 flex justify-between'>
+                        <h3 className="font-bold text-gray-800">
+                          {recipe.title}
+                        </h3>
+                        <div className='flex items-center gap-1 text-gray-500'>
+                        <Image
+                            src="/icon_like.png"
+                            alt="いいねアイコン"
+                            width={16}
+                            height={16}
+                          />
+                          <p className="">{recipe.likeCount}</p>
+                        </div>
+                      </div>
 
                       <p className="line-clamp-2 text-sm text-gray-600">
                         {recipe.description}
@@ -412,15 +424,16 @@ if (searchAllergens.length > 0) {
                               </span>
                             )}
                           {recipe.profiles?.name ?? '不明'}
-                          </span>
-
-                        <span>
-                          ♥ {recipe.likeCount}
-                          {'　'}
-                          {new Date(
-                            recipe.created_at
-                          ).toLocaleDateString('ja-JP')}
                         </span>
+
+                        <div className='flex gap-1'>
+                          
+                          <p className=''>
+                            {new Date(
+                              recipe.created_at
+                            ).toLocaleDateString('ja-JP')}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </Link>
