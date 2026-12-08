@@ -84,7 +84,7 @@ export default function MyPageActions({
         <button
           type="button"
           onClick={openEdit}
-          className="flex items-center gap-1 rounded-full px-0.5 py-1.5 text-xs font-semibold transition hover:bg-gray-200"
+          className="flex items-center gap-1 rounded-full px-1 py-1.5 text-xs font-semibold transition hover:bg-gray-200"
         >
           <Image
             src="/icon_profile_edit.png"

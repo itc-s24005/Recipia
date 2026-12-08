@@ -229,7 +229,7 @@ const handleLoadMore = async () => {
 {/* フォロー中ユーザーの最新レシピ */}
 <section>
   <h2 className="mb-6 text-xl font-bold">
-    フォロー中ユーザーの最新レシピ
+    フォローユーザーの最新レシピ
   </h2>
 
   {isFollowingLoading || isRecipeLoading && recipes.length === 0 ? (
@@ -259,9 +259,9 @@ const handleLoadMore = async () => {
           <Link
             key={recipe.id}
             href={`/recipe/${recipe.id}`}
-            className="h-[455px] overflow-hidden rounded-xl bg-white shadow-sm transition hover:bg-gray-100"
+            className="h-[415px] overflow-hidden rounded-xl bg-white shadow-sm transition hover:bg-gray-100"
           >
-            <div className="h-[220px] bg-gray-200">
+            <div className="h-[195px] bg-gray-200">
               {recipe.image_url ? (
                 <img
                   src={recipe.image_url}
@@ -275,7 +275,7 @@ const handleLoadMore = async () => {
               )}
             </div>
 
-            <div className="h-[235px] p-3 flex flex-col">
+            <div className="h-[220px] p-3 flex flex-col">
               <p className="truncate text-[20px] font-bold text-gray-800">
                 {recipe.title}
               </p>
@@ -301,8 +301,8 @@ const handleLoadMore = async () => {
 
               {/* 投稿者アイコンとユーザー名 */}
               <div className="mt-auto">
-                <div className="mt-3 flex items-center justify-between">
-                  <div className="mt-3 flex items-center gap-2">
+                <div className="mt-1 flex items-center justify-between">
+                  <div className="mt-1 flex items-center gap-2">
                     {recipe.profiles?.avatar_url ? (
                       <img
                       src={recipe.profiles.avatar_url}

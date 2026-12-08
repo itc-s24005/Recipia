@@ -130,7 +130,7 @@ export default function LoginPage() {
         </div>
 
         {/* この下にインフィニット・マーキー／シームレススライダーを表示 */}
-        <div style={{maxWidth: "770px"}}>
+        <div style={{maxWidth: "full", overflow: "hidden", flex: 1, position: "relative"}}>
           <div
             className="marquee-wrapper"
             style={{
