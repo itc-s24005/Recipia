@@ -23,8 +23,9 @@ const RECIPE_IMAGES2 = [
 
 export default function LoginPage() {
   useEffect(() => {
-    document.title = "ログイン - Recipia";
-  }, []);
+    document.title = 'ログイン - Recipia'
+  }, [])
+
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -48,11 +49,8 @@ export default function LoginPage() {
   }
 
   return (
-    <main style={{
-      minHeight: '100vh',
-      overflowX: 'hidden',
-    }}>
-      {/* インフィニット・マーキー用のCSS定義 */}
+    <main className="min-h-screen overflow-x-hidden">
+      {/* インフィニット・マーキー用のキーフレーム定義 */}
       <style>{`
         @keyframes marquee-scroll {
           0% {
@@ -62,123 +60,74 @@ export default function LoginPage() {
             transform: translateX(-50%);
           }
         }
-        .marquee-track {
-          display: flex;
-          width: max-content;
-          animation: marquee-scroll 30s linear infinite;
-        }
-        .marquee-track2 {
-          display: flex;
-          width: max-content;
-          animation: marquee-scroll 30s linear infinite;
-          animation-direction: reverse;
-        }
       `}</style>
 
-      <div style={{display: "flex", height: "720px"}}>
-        <div style={{
-          minWidth: "700px",
-          padding: '30px 40px',
-        }}>
+      <div className="flex h-[720px]">
+        <div className="min-w-[700px] px-[40px] py-[30px]">
           <Image
             src="/logo.png"
             alt="Recipiaのロゴ"
             width={150}
             height={50}
             priority
-            style={{marginBottom: "120px"}}
+            className="mb-[120px]"
           />
-          <p style={{fontSize: "50px", marginBottom: "25px"}}>
-            <span style={{fontWeight: "bold", color: "#669E53"}}>おいしい</span>と<span style={{fontWeight: "bold", color: "#669E53"}}>やさしい</span><br/>を共有しよう。
+          <p className="mb-[25px] text-[50px]">
+            <span className="font-bold text-[#669E53]">おいしい</span>と
+            <span className="font-bold text-[#669E53]">やさしい</span>
+            <br />
+            を共有しよう。
           </p>
 
-          <p style={{ color: '#3f3f3f', marginBottom: '100px' }}>
+          <p className="mb-[100px] text-[#3f3f3f]">
             Recipiaは、アレルギーに配慮したレシピ投稿プラットフォームです。
           </p>
 
           <button
             onClick={handleGoogleLogin}
             disabled={loading}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '100%',
-              padding: '5px',
-              border: '1px solid #ddd',
-              borderRadius: '25px',
-              background: 'white',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              fontSize: '15px',
-            }}
+            className={`flex w-full items-center justify-center rounded-[25px] border border-[#ddd] bg-white p-[5px] text-[15px] ${
+              loading ? 'cursor-not-allowed' : 'cursor-pointer'
+            }`}
           >
             <Image
               src="/google-icon.png"
               alt="Google"
               width={35}
               height={35}
-              style={{ marginRight: '8px', verticalAlign: 'middle' }}
+              className="mr-2 align-middle"
             />
             {loading ? 'ログイン中...' : 'Googleでログイン'}
           </button>
 
-          {error && (
-            <p style={{ color: 'red', marginTop: '16px' }}>
-              {error}
-            </p>
-          )}
+          {error && <p className="mt-4 text-[red]">{error}</p>}
         </div>
 
         {/* この下にインフィニット・マーキー／シームレススライダーを表示 */}
-        <div style={{maxWidth: "full", overflow: "hidden", flex: 1, position: "relative"}}>
-          <div
-            className="marquee-wrapper"
-            style={{
-              width: '100%',
-              overflow: 'hidden',
-            }}
-          >
-            <div className="marquee-track">
+        <div className="relative flex-1 overflow-hidden">
+          <div className="w-full overflow-hidden">
+            <div className="flex w-max animate-[marquee-scroll_30s_linear_infinite]">
               {/* 途切れずにループさせるため同じ配列を2回展開 */}
               {[...RECIPE_IMAGES, ...RECIPE_IMAGES].map((img, index) => (
                 <img
                   key={index}
                   src={img.src}
                   alt={img.alt}
-                  style={{
-                    display: 'block',
-                    width: '400px',
-                    height: '360px',
-                    objectFit: 'cover',
-                    flexShrink: 0,
-                  }}
+                  className="block h-[360px] w-[400px] shrink-0 object-cover"
                 />
               ))}
             </div>
           </div>
 
-
-          <div
-            className="marquee-wrapper"
-            style={{
-              width: '100%',
-              overflow: 'hidden',
-            }}
-          >
-            <div className="marquee-track2">
+          <div className="w-full overflow-hidden">
+            <div className="flex w-max animate-[marquee-scroll_30s_linear_infinite] [animation-direction:reverse]">
               {/* 途切れずにループさせるため同じ配列を2回展開 */}
               {[...RECIPE_IMAGES2, ...RECIPE_IMAGES2].map((img, index) => (
                 <img
                   key={index}
                   src={img.src}
                   alt={img.alt}
-                  style={{
-                    display: 'block',
-                    width: '400px',
-                    height: '360px',
-                    objectFit: 'cover',
-                    flexShrink: 0,
-                  }}
+                  className="block h-[360px] w-[400px] shrink-0 object-cover"
                 />
               ))}
             </div>

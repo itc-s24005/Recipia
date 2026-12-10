@@ -184,9 +184,9 @@ const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     <button
       type="button"
       onClick={() => setIsAllergyOpen(!isAllergyOpen)}
-      className="flex h-12 w-full items-center justify-between rounded-lg border border-gray-300 px-3 font-bold text-[#26364a] hover:bg-[#ededed]"
+      className="flex h-12 w-full items-center justify-between rounded-lg text-sm border border-gray-300 px-3 font-bold text-[#26364a] hover:bg-[#ededed]"
     >
-      <span>アレルギー指定欄</span>
+      <span>アレルギー指定</span>
       <span>{isAllergyOpen ? '▲' : '▼'}</span>
     </button>
 
