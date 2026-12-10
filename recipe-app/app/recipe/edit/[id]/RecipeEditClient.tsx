@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -7,7 +6,6 @@ import {
   useState,
   type ChangeEvent,
   type FormEvent,
-  type CSSProperties,
 } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -183,15 +181,11 @@ export default function RecipeEditClient({
         setDescription(recipe.description);
 
         setCookingTime(
-          recipe.cooking_time === null
-            ? ""
-            : String(recipe.cooking_time)
+          recipe.cooking_time === null ? "" : String(recipe.cooking_time)
         );
 
         setServings(
-          recipe.servings === null
-            ? ""
-            : String(recipe.servings)
+          recipe.servings === null ? "" : String(recipe.servings)
         );
 
         setOriginalImageUrl(recipe.image_url);
@@ -303,16 +297,11 @@ export default function RecipeEditClient({
   const addIngredient = () => {
     if (ingredients.length >= 30) return;
 
-    setIngredients((current) => [
-      ...current,
-      { name: "", amount: "" },
-    ]);
+    setIngredients((current) => [...current, { name: "", amount: "" }]);
   };
 
   const removeIngredient = (index: number) => {
-    setIngredients((current) =>
-      current.filter((_, i) => i !== index)
-    );
+    setIngredients((current) => current.filter((_, i) => i !== index));
   };
 
   // 手順の説明文を更新
@@ -429,44 +418,29 @@ export default function RecipeEditClient({
       return "タイトルは1〜40文字で入力してください。";
     }
 
-    if (
-      description.trim().length < 1 ||
-      description.trim().length > 150
-    ) {
+    if (description.trim().length < 1 || description.trim().length > 150) {
       return "説明文は1〜150文字で入力してください。";
     }
 
     const validIngredients = ingredients.filter(
-      (item) =>
-        item.name.trim() !== "" || item.amount.trim() !== ""
+      (item) => item.name.trim() !== "" || item.amount.trim() !== ""
     );
 
-    if (
-      validIngredients.length < 1 ||
-      validIngredients.length > 30
-    ) {
+    if (validIngredients.length < 1 || validIngredients.length > 30) {
       return "材料は1〜30行で入力してください。";
     }
 
     for (const item of validIngredients) {
-      if (
-        item.name.trim().length < 1 ||
-        item.name.trim().length > 25
-      ) {
+      if (item.name.trim().length < 1 || item.name.trim().length > 25) {
         return "材料名は1〜25文字で入力してください。";
       }
 
-      if (
-        item.amount.trim().length < 1 ||
-        item.amount.trim().length > 20
-      ) {
+      if (item.amount.trim().length < 1 || item.amount.trim().length > 20) {
         return "分量は1〜20文字で入力してください。";
       }
     }
 
-    const validSteps = steps.filter(
-      (item) => item.instruction.trim() !== ""
-    );
+    const validSteps = steps.filter((item) => item.instruction.trim() !== "");
 
     if (validSteps.length < 1 || validSteps.length > 20) {
       return "作り方は1〜20行で入力してください。";
@@ -483,16 +457,14 @@ export default function RecipeEditClient({
 
     if (
       cookingTime.trim() !== "" &&
-      (!Number.isInteger(Number(cookingTime)) ||
-        Number(cookingTime) < 1)
+      (!Number.isInteger(Number(cookingTime)) || Number(cookingTime) < 1)
     ) {
       return "調理時間は1以上の整数で入力してください。";
     }
 
     if (
       servings.trim() !== "" &&
-      (!Number.isInteger(Number(servings)) ||
-        Number(servings) < 1)
+      (!Number.isInteger(Number(servings)) || Number(servings) < 1)
     ) {
       return "人数は1以上の整数で入力してください。";
     }
@@ -544,9 +516,7 @@ export default function RecipeEditClient({
 
     const {
       data: { publicUrl },
-    } = supabase.storage
-      .from("recipe-images")
-      .getPublicUrl(path);
+    } = supabase.storage.from("recipe-images").getPublicUrl(path);
 
     return {
       path,
@@ -595,10 +565,7 @@ export default function RecipeEditClient({
 
       // 材料
       const validIngredients = ingredients
-        .filter(
-          (item) =>
-            item.name.trim() !== "" || item.amount.trim() !== ""
-        )
+        .filter((item) => item.name.trim() !== "" || item.amount.trim() !== "")
         .map((item) => ({
           name: item.name.trim(),
           amount: item.amount.trim(),
@@ -626,22 +593,17 @@ export default function RecipeEditClient({
       }
 
       // RPCでレシピと関連データを一括更新
-      const { error: updateError } = await supabase.rpc(
-        "update_recipe",
-        {
-          p_recipe_id: Number(recipeId),
-          p_title: title.trim(),
-          p_description: description.trim(),
-          p_image_url: newImageUrl,
-          p_cooking_time: cookingTime
-            ? Number(cookingTime)
-            : null,
-          p_servings: servings ? Number(servings) : null,
-          p_ingredients: validIngredients,
-          p_steps: validSteps,
-          p_allergen_ids: selectedAllergenIds,
-        }
-      );
+      const { error: updateError } = await supabase.rpc("update_recipe", {
+        p_recipe_id: Number(recipeId),
+        p_title: title.trim(),
+        p_description: description.trim(),
+        p_image_url: newImageUrl,
+        p_cooking_time: cookingTime ? Number(cookingTime) : null,
+        p_servings: servings ? Number(servings) : null,
+        p_ingredients: validIngredients,
+        p_steps: validSteps,
+        p_allergen_ids: selectedAllergenIds,
+      });
 
       if (updateError) throw updateError;
 
@@ -699,30 +661,45 @@ export default function RecipeEditClient({
 
       // 更新失敗時は今回アップロードした画像だけ削除する
       if (uploadedPaths.length > 0) {
-      const response = await fetch(`/api/recipes/${recipeId}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          paths: uploadedPaths,
-        }),
-      });
+        const response = await fetch(`/api/recipes/${recipeId}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            paths: uploadedPaths,
+          }),
+        });
 
-      if (!response.ok) {
-        console.error("新しくアップロードした画像の削除に失敗しました。");
+        if (!response.ok) {
+          console.error("新しくアップロードした画像の削除に失敗しました。");
+        }
       }
-    }
 
       setError("更新に失敗しました。もう一度お試しください。");
       setLoading(false);
     }
   };
 
+  // 共通クラス
+  const pageClass = "min-h-screen bg-[#f7f7f7] px-4 pt-[104px] pb-12 text-[#222]";
+  const containerClass =
+    "mx-auto max-w-[760px] rounded-[14px] bg-white p-9 shadow-[0_2px_12px_rgba(0,0,0,0.05)]";
+  const inputClass =
+    "w-full min-w-0 box-border px-[14px] py-3 border border-[#ddd] rounded-[7px] text-[15px] bg-white text-[#222]";
+  const textareaClass =
+    "w-full box-border px-[14px] py-3 border border-[#ddd] rounded-[7px] text-[15px] resize-y font-[inherit] bg-white text-[#222]";
+  const removeButtonClass =
+    "border border-[#ddd] bg-white text-[#b44] py-[9px] px-[5px] rounded-[6px] cursor-pointer text-xs disabled:opacity-50 disabled:cursor-not-allowed";
+  const addButtonClass =
+    "self-start border border-[#222] bg-white text-[#222] py-[10px] px-4 rounded-[7px] cursor-pointer text-sm disabled:opacity-50 disabled:cursor-not-allowed";
+  const errorClass =
+    "rounded-[7px] border border-[#e7aaaa] bg-[#fff0f0] p-[14px] text-sm text-[#b22]";
+
   if (pageLoading) {
     return (
-      <main style={styles.page}>
-        <div style={styles.container}>
+      <main className={pageClass}>
+        <div className={containerClass}>
           <p>レシピ情報を読み込み中...</p>
         </div>
       </main>
@@ -731,13 +708,13 @@ export default function RecipeEditClient({
 
   if (error && !title) {
     return (
-      <main style={styles.page}>
-        <div style={styles.container}>
-          <p style={styles.error}>{error}</p>
+      <main className={pageClass}>
+        <div className={containerClass}>
+          <p className={errorClass}>{error}</p>
           <button
             type="button"
             onClick={() => router.push("/my")}
-            style={styles.addButton}
+            className={`${addButtonClass} mt-4`}
           >
             マイページへ戻る
           </button>
@@ -747,30 +724,28 @@ export default function RecipeEditClient({
   }
 
   return (
-    <main style={styles.page}>
-      <div style={styles.container}>
-        <h1 style={styles.heading}>レシピ編集</h1>
+    <main className={pageClass}>
+      <div className={containerClass}>
+        <h1 className="mt-0 mb-[28px] text-[30px] font-bold">レシピ編集</h1>
 
-        <form onSubmit={handleSubmit} style={styles.form}>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-[30px]">
           {/* レシピ画像 */}
-          <section style={styles.section}>
-            <h2 style={styles.sectionTitle}>
-              レシピ画像
-            </h2>
+          <section className="flex flex-col gap-3">
+            <h2 className="m-0 text-[19px] font-bold">レシピ画像</h2>
 
             <div
-              style={styles.imageArea}
+              className="h-[260px] cursor-pointer overflow-hidden rounded-[10px] border-2 border-dashed border-[#ccc] bg-[#fafafa]"
               onClick={() => fileInputRef.current?.click()}
             >
               {previewUrl ? (
                 <img
                   src={previewUrl}
                   alt="レシピ画像プレビュー"
-                  style={styles.preview}
+                  className="h-full w-full bg-[#eee] object-contain"
                 />
               ) : (
-                <div style={styles.imagePlaceholder}>
-                  <span style={{ fontSize: 36 }}>＋</span>
+                <div className="flex h-full flex-col items-center justify-center gap-2 text-[#888]">
+                  <span className="text-[36px]">＋</span>
                   <span>画像を選択してください</span>
                   <small>JPEG / PNG・5MB以下</small>
                 </div>
@@ -782,18 +757,21 @@ export default function RecipeEditClient({
               type="file"
               accept="image/jpeg,image/png"
               onChange={handleImageChange}
-              style={{ display: "none" }}
+              className="hidden"
             />
 
-            <small style={styles.counter}>
+            <small className="text-right text-xs text-[#999]">
               画像を変更しない場合は、そのまま保存できます。
             </small>
           </section>
 
           {/* タイトル */}
-          <section style={styles.section}>
-            <h2 style={styles.sectionTitle}>
-              レシピ名 <span style={styles.required}>必須</span>
+          <section className="flex flex-col gap-3">
+            <h2 className="m-0 text-[19px] font-bold">
+              レシピ名{" "}
+              <span className="ml-2 rounded-[4px] bg-[#dc5555] px-[7px] py-[3px] align-middle text-[11px] text-white">
+                必須
+              </span>
             </h2>
 
             <input
@@ -802,18 +780,21 @@ export default function RecipeEditClient({
               onChange={(e) => setTitle(e.target.value)}
               maxLength={40}
               placeholder="例：簡単ふわふわオムライス"
-              style={styles.input}
+              className={inputClass}
             />
 
-            <small style={styles.counter}>
+            <small className="text-right text-xs text-[#999]">
               {title.length}/40文字
             </small>
           </section>
 
           {/* 説明 */}
-          <section style={styles.section}>
-            <h2 style={styles.sectionTitle}>
-              説明文 <span style={styles.required}>必須</span>
+          <section className="flex flex-col gap-3">
+            <h2 className="m-0 text-[19px] font-bold">
+              説明文{" "}
+              <span className="ml-2 rounded-[4px] bg-[#dc5555] px-[7px] py-[3px] align-middle text-[11px] text-white">
+                必須
+              </span>
             </h2>
 
             <textarea
@@ -822,20 +803,20 @@ export default function RecipeEditClient({
               maxLength={150}
               rows={4}
               placeholder="レシピの特徴やおすすめポイントを入力してください。"
-              style={styles.textarea}
+              className={textareaClass}
             />
 
-            <small style={styles.counter}>
+            <small className="text-right text-xs text-[#999]">
               {description.length}/150文字
             </small>
           </section>
 
           {/* 調理時間・人数 */}
-          <section style={styles.section}>
-            <h2 style={styles.sectionTitle}>調理時間・人数</h2>
+          <section className="flex flex-col gap-3">
+            <h2 className="m-0 text-[19px] font-bold">調理時間・人数</h2>
 
-            <div style={styles.twoColumns}>
-              <label style={styles.fieldLabel}>
+            <div className="grid grid-cols-2 gap-4">
+              <label className="flex flex-col gap-2 text-sm">
                 調理時間（分）
                 <input
                   type="number"
@@ -843,11 +824,11 @@ export default function RecipeEditClient({
                   value={cookingTime}
                   onChange={(e) => setCookingTime(e.target.value)}
                   placeholder="例：30"
-                  style={styles.input}
+                  className={inputClass}
                 />
               </label>
 
-              <label style={styles.fieldLabel}>
+              <label className="flex flex-col gap-2 text-sm">
                 何人分
                 <input
                   type="number"
@@ -855,26 +836,32 @@ export default function RecipeEditClient({
                   value={servings}
                   onChange={(e) => setServings(e.target.value)}
                   placeholder="例：2"
-                  style={styles.input}
+                  className={inputClass}
                 />
               </label>
             </div>
           </section>
 
           {/* 材料 */}
-          <section style={styles.section}>
-            <h2 style={styles.sectionTitle}>
-              材料 <span style={styles.required}>必須</span>
+          <section className="flex flex-col gap-3">
+            <h2 className="m-0 text-[19px] font-bold">
+              材料{" "}
+              <span className="ml-2 rounded-[4px] bg-[#dc5555] px-[7px] py-[3px] align-middle text-[11px] text-white">
+                必須
+              </span>
             </h2>
 
-            <div style={styles.ingredientHeader}>
+            <div className="grid grid-cols-[1fr_1fr_52px] gap-2 text-[13px] text-[#777]">
               <span>材料名</span>
               <span>分量</span>
               <span />
             </div>
 
             {ingredients.map((item, index) => (
-              <div key={index} style={styles.ingredientRow}>
+              <div
+                key={index}
+                className="grid grid-cols-[1fr_1fr_52px] items-center gap-2"
+              >
                 <input
                   value={item.name}
                   onChange={(e) =>
@@ -882,7 +869,7 @@ export default function RecipeEditClient({
                   }
                   maxLength={25}
                   placeholder="例：卵"
-                  style={styles.input}
+                  className={inputClass}
                 />
 
                 <input
@@ -892,14 +879,14 @@ export default function RecipeEditClient({
                   }
                   maxLength={20}
                   placeholder="例：2個"
-                  style={styles.input}
+                  className={inputClass}
                 />
 
                 <button
                   type="button"
                   onClick={() => removeIngredient(index)}
                   disabled={ingredients.length === 1 || loading}
-                  style={styles.removeButton}
+                  className={removeButtonClass}
                 >
                   削除
                 </button>
@@ -910,28 +897,34 @@ export default function RecipeEditClient({
               type="button"
               onClick={addIngredient}
               disabled={ingredients.length >= 30 || loading}
-              style={styles.addButton}
+              className={addButtonClass}
             >
               ＋ 材料を追加
             </button>
           </section>
 
           {/* 作り方 */}
-          <section style={styles.section}>
-            <h2 style={styles.sectionTitle}>
-              作り方 <span style={styles.required}>必須</span>
+          <section className="flex flex-col gap-3">
+            <h2 className="m-0 text-[19px] font-bold">
+              作り方{" "}
+              <span className="ml-2 rounded-[4px] bg-[#dc5555] px-[7px] py-[3px] align-middle text-[11px] text-white">
+                必須
+              </span>
             </h2>
 
             {steps.map((step, index) => (
-              <div key={index} style={styles.stepItem}>
-                <div style={styles.stepHeader}>
+              <div
+                key={index}
+                className="flex flex-col gap-2 rounded-[8px] bg-[#fafafa] p-[14px]"
+              >
+                <div className="flex items-center justify-between">
                   <strong>STEP {index + 1}</strong>
 
                   <button
                     type="button"
                     onClick={() => removeStep(index)}
                     disabled={steps.length === 1 || loading}
-                    style={styles.removeButton}
+                    className={removeButtonClass}
                   >
                     削除
                   </button>
@@ -944,38 +937,36 @@ export default function RecipeEditClient({
                   maxLength={150}
                   rows={3}
                   placeholder="作り方を入力してください。"
-                  style={styles.textarea}
+                  className={textareaClass}
                 />
 
-                <small style={styles.counter}>
+                <small className="text-right text-xs text-[#999]">
                   {step.instruction.length}/150文字
                 </small>
 
                 {/* 手順画像 */}
-                <div style={styles.stepImageSection}>
-                  <span style={styles.stepImageLabel}>
+                <div className="mt-2 flex flex-col gap-[10px]">
+                  <span className="text-sm font-semibold text-[#555]">
                     手順画像（任意）
                   </span>
 
                   {step.previewUrl ? (
-                    <div style={styles.stepImagePreviewArea}>
+                    <div className="flex flex-col items-start gap-[10px]">
                       <img
                         src={step.previewUrl}
                         alt={`STEP ${index + 1} の画像プレビュー`}
-                        style={styles.stepImagePreview}
+                        className="max-h-[220px] max-w-full rounded-[8px] border border-[#ddd] bg-white object-contain"
                       />
 
-                      <div style={styles.stepImageActions}>
-                        <label style={styles.imageSelectButton}>
+                      <div className="flex flex-wrap gap-2">
+                        <label className="inline-flex cursor-pointer items-center justify-center self-start rounded-[7px] border border-[#ccc] bg-white px-[14px] py-[9px] text-[13px] text-[#333]">
                           画像を変更
                           <input
                             type="file"
                             accept="image/jpeg,image/png"
-                            onChange={(e) =>
-                              handleStepImageChange(index, e)
-                            }
+                            onChange={(e) => handleStepImageChange(index, e)}
                             disabled={loading}
-                            style={{ display: "none" }}
+                            className="hidden"
                           />
                         </label>
 
@@ -983,28 +974,26 @@ export default function RecipeEditClient({
                           type="button"
                           onClick={() => removeStepImage(index)}
                           disabled={loading}
-                          style={styles.removeImageButton}
+                          className="cursor-pointer rounded-[7px] border border-[#e0baba] bg-white px-[14px] py-[9px] text-[13px] text-[#b44] disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           画像を削除
                         </button>
                       </div>
                     </div>
                   ) : (
-                    <label style={styles.imageSelectButton}>
+                    <label className="inline-flex cursor-pointer items-center justify-center self-start rounded-[7px] border border-[#ccc] bg-white px-[14px] py-[9px] text-[13px] text-[#333]">
                       ＋ 手順画像を選択
                       <input
                         type="file"
                         accept="image/jpeg,image/png"
-                        onChange={(e) =>
-                          handleStepImageChange(index, e)
-                        }
+                        onChange={(e) => handleStepImageChange(index, e)}
                         disabled={loading}
-                        style={{ display: "none" }}
+                        className="hidden"
                       />
                     </label>
                   )}
 
-                  <small style={styles.imageHelp}>
+                  <small className="text-xs text-[#999]">
                     JPEG / PNG・5MB以下。画像を設定しなくても保存できます。
                   </small>
                 </div>
@@ -1015,28 +1004,28 @@ export default function RecipeEditClient({
               type="button"
               onClick={addStep}
               disabled={steps.length >= 20 || loading}
-              style={styles.addButton}
+              className={addButtonClass}
             >
               ＋ 手順を追加
             </button>
           </section>
 
           {/* アレルゲン */}
-          <section style={styles.section}>
-            <h2 style={styles.sectionTitle}>アレルゲン</h2>
+          <section className="flex flex-col gap-3">
+            <h2 className="m-0 text-[19px] font-bold">アレルゲン</h2>
 
-            <p style={styles.descriptionText}>
+            <p className="m-0 text-sm text-[#777]">
               このレシピで使用していないアレルゲンを選択してください。
             </p>
 
             {allergens.length === 0 ? (
               <p>アレルゲン情報がありません。</p>
             ) : (
-              <div style={styles.allergenGrid}>
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3">
                 {allergens.map((allergen) => (
                   <label
                     key={allergen.id}
-                    style={styles.allergenItem}
+                    className="flex cursor-pointer items-center gap-2 text-sm"
                   >
                     <input
                       type="checkbox"
@@ -1053,7 +1042,7 @@ export default function RecipeEditClient({
 
           {/* エラー */}
           {error && (
-            <div role="alert" style={styles.error}>
+            <div role="alert" className={errorClass}>
               {error}
             </div>
           )}
@@ -1062,10 +1051,9 @@ export default function RecipeEditClient({
           <button
             type="submit"
             disabled={loading}
-            style={{
-              ...styles.submitButton,
-              opacity: loading ? 0.6 : 1,
-            }}
+            className={`w-full cursor-pointer rounded-[8px] border-none bg-[#222] p-4 text-base font-bold text-white ${
+              loading ? "opacity-60" : "opacity-100"
+            }`}
           >
             {loading ? "更新中..." : "編集を完了する"}
           </button>
@@ -1074,7 +1062,7 @@ export default function RecipeEditClient({
             type="button"
             disabled={loading}
             onClick={() => router.push(`/recipe/${recipeId}`)}
-            style={styles.cancelButton}
+            className="w-full cursor-pointer rounded-[8px] border border-[#ddd] bg-white p-[14px] text-[15px] text-[#555] disabled:cursor-not-allowed disabled:opacity-50"
           >
             キャンセル
           </button>
@@ -1083,258 +1071,3 @@ export default function RecipeEditClient({
     </main>
   );
 }
-
-const styles: Record<string, CSSProperties> = {
-  page: {
-    minHeight: "100vh",
-    background: "#f7f7f7",
-    padding: "104px 16px 48px",
-    color: "#222",
-  },
-  container: {
-    maxWidth: 760,
-    margin: "0 auto",
-    background: "#fff",
-    padding: "36px",
-    borderRadius: 14,
-    boxShadow: "0 2px 12px rgba(0,0,0,0.05)",
-  },
-  heading: {
-    fontSize: 30,
-    fontWeight: 700,
-    margin: "0 0 28px",
-  },
-  form: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 30,
-  },
-  section: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 12,
-  },
-  sectionTitle: {
-    fontSize: 19,
-    fontWeight: 700,
-    margin: 0,
-  },
-  required: {
-    color: "#fff",
-    background: "#dc5555",
-    fontSize: 11,
-    padding: "3px 7px",
-    borderRadius: 4,
-    marginLeft: 8,
-    verticalAlign: "middle",
-  },
-  imageArea: {
-    height: 260,
-    border: "2px dashed #ccc",
-    borderRadius: 10,
-    overflow: "hidden",
-    cursor: "pointer",
-    background: "#fafafa",
-  },
-  imagePlaceholder: {
-    height: "100%",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    color: "#888",
-  },
-  preview: {
-    width: "100%",
-    height: "100%",
-    objectFit: "contain",
-    background: "#eee",
-  },
-  input: {
-    width: "100%",
-    minWidth: 0,
-    boxSizing: "border-box",
-    padding: "12px 14px",
-    border: "1px solid #ddd",
-    borderRadius: 7,
-    fontSize: 15,
-    background: "#fff",
-    color: "#222",
-  },
-  textarea: {
-    width: "100%",
-    boxSizing: "border-box",
-    padding: "12px 14px",
-    border: "1px solid #ddd",
-    borderRadius: 7,
-    fontSize: 15,
-    resize: "vertical",
-    fontFamily: "inherit",
-    background: "#fff",
-    color: "#222",
-  },
-  counter: {
-    color: "#999",
-    textAlign: "right",
-    fontSize: 12,
-  },
-  twoColumns: {
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    gap: 16,
-  },
-  fieldLabel: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 8,
-    fontSize: 14,
-  },
-  ingredientHeader: {
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr 52px",
-    gap: 8,
-    fontSize: 13,
-    color: "#777",
-  },
-  ingredientRow: {
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr 52px",
-    gap: 8,
-    alignItems: "center",
-  },
-  removeButton: {
-    border: "1px solid #ddd",
-    background: "#fff",
-    color: "#b44",
-    padding: "9px 5px",
-    borderRadius: 6,
-    cursor: "pointer",
-    fontSize: 12,
-  },
-  addButton: {
-    alignSelf: "flex-start",
-    border: "1px solid #222",
-    background: "#fff",
-    color: "#222",
-    padding: "10px 16px",
-    borderRadius: 7,
-    cursor: "pointer",
-    fontSize: 14,
-  },
-  stepItem: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 8,
-    padding: 14,
-    background: "#fafafa",
-    borderRadius: 8,
-  },
-  stepHeader: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  stepImageSection: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 10,
-    marginTop: 8,
-  },
-  stepImageLabel: {
-    fontSize: 14,
-    fontWeight: 600,
-    color: "#555",
-  },
-  stepImagePreviewArea: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 10,
-    alignItems: "flex-start",
-  },
-  stepImagePreview: {
-    maxWidth: "100%",
-    maxHeight: 220,
-    objectFit: "contain",
-    borderRadius: 8,
-    border: "1px solid #ddd",
-    background: "#fff",
-  },
-  stepImageActions: {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  imageSelectButton: {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "flex-start",
-    padding: "9px 14px",
-    border: "1px solid #ccc",
-    borderRadius: 7,
-    background: "#fff",
-    color: "#333",
-    cursor: "pointer",
-    fontSize: 13,
-  },
-  removeImageButton: {
-    padding: "9px 14px",
-    border: "1px solid #e0baba",
-    borderRadius: 7,
-    background: "#fff",
-    color: "#b44",
-    cursor: "pointer",
-    fontSize: 13,
-  },
-  imageHelp: {
-    color: "#999",
-    fontSize: 12,
-  },
-  descriptionText: {
-    color: "#777",
-    fontSize: 14,
-    margin: 0,
-  },
-  allergenGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
-    gap: 12,
-  },
-  allergenItem: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    fontSize: 14,
-    cursor: "pointer",
-  },
-  error: {
-    padding: 14,
-    background: "#fff0f0",
-    border: "1px solid #e7aaaa",
-    color: "#b22",
-    borderRadius: 7,
-    fontSize: 14,
-  },
-  submitButton: {
-    width: "100%",
-    padding: 16,
-    border: "none",
-    borderRadius: 8,
-    background: "#222",
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: 700,
-    cursor: "pointer",
-  },
-  cancelButton: {
-    width: "100%",
-    padding: 14,
-    border: "1px solid #ddd",
-    borderRadius: 8,
-    background: "#fff",
-    color: "#555",
-    fontSize: 15,
-    cursor: "pointer",
-  },
-};

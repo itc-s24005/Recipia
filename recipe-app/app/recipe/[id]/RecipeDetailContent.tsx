@@ -348,7 +348,7 @@ export default async function RecipeDetailContent({
 
   return (
     <main className="min-h-screen bg-[#f7f7f5] px-4 pt-24 pb-16 text-[#26364a]">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
           <article className="w-full overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
             {/* レシピ画像 */}
@@ -706,7 +706,7 @@ export default async function RecipeDetailContent({
         </div>
 
         {/* 関連レシピ・おすすめレシピ */}
-        <aside className="min-w-0 lg:self-end lg:sticky lg:bottom-8">
+        <aside className="min-w-0 lg:w-80 lg:self-end lg:sticky lg:bottom-8">
           <div className="space-y-6 lg:min-h-[calc(100vh-8rem)]">
             <section className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm">
               <div className="border-b-2 border-[#669E53] pb-2.5">
